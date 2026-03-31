@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Урок: Дискриминант — 8 класс</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf8f5;
+    --card: #ffffff;
+    --ink: #1a1a2e;
+    --ink-soft: #4a4a6a;
+    --accent: #e85d04;
+    --accent-light: #fff3ec;
+    --blue: #3a86ff;
+    --blue-light: #eef4ff;
+    --green: #06d6a0;
+    --green-light: #e8faf4;
+    --red: #ef476f;
+    --red-light: #fdedf1;
+    --yellow: #ffd166;
+    --yellow-light: #fff8e7;
+    --purple: #7b2cbf;
+    --purple-light: #f3ecfa;
+    --border: #e8e4df;
+    --shadow: 0 2px 20px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: white;
+    padding: 60px 24px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle at 30% 70%, rgba(232,93,4,0.15) 0%, transparent 50%),
+                radial-gradient(circle at 70% 30%, rgba(58,134,255,0.1) 0%, transparent 50%);
+    animation: heroFloat 12s ease-in-out infinite;
+  }
+  @keyframes heroFloat {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(-20px, 10px); }
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 900;
+    position: relative;
+    letter-spacing: -1px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero .subtitle {
+    font-size: 1.15rem;
+    opacity: 0.8;
+    margin-top: 12px;
+    position: relative;
+    font-weight: 600;
+  }
+  .hero .formula-big {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(1.4rem, 4vw, 2.4rem);
+    margin-top: 28px;
+    padding: 16px 32px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 16px;
+    display: inline-block;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(4px);
+  }
+  .formula-big .d { color: var(--accent); font-weight: 700; }
+  .formula-big .eq { color: var(--yellow); }
+
+  /* ── Nav Progress ── */
+  .nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-bar::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    padding: 14px 18px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { color: var(--accent); }
+  .nav-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* ── Container ── */
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ── Sections ── */
+  .section {
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+  .section.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 32px;
+    margin: 24px 0;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .card-accent {
+    border-left: 5px solid var(--accent);
+    background: var(--accent-light);
+  }
+  .card-blue {
+    border-left: 5px solid var(--blue);
+    background: var(--blue-light);
+  }
+  .card-green {
+    border-left: 5px solid var(--green);
+    background: var(--green-light);
+  }
+  .card-red {
+    border-left: 5px solid var(--red);
+    background: var(--red-light);
+  }
+  .card-yellow {
+    border-left: 5px solid var(--yellow);
+    background: var(--yellow-light);
+  }
+  .card-purple {
+    border-left: 5px solid var(--purple);
+    background: var(--purple-light);
+  }
+
+  h2 {
+    font-size: 1.6rem;
+    font-weight: 900;
+    margin: 40px 0 8px;
+    color: var(--ink);
+  }
+  h2 .emoji { margin-right: 8px; }
+
+  h3 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+
+  p { margin-bottom: 14px; color: var(--ink-soft); }
+  p strong { color: var(--ink); }
+
+  /* ── Formula boxes ── */
+  .formula-box {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.3rem;
+    text-align: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: white;
+    border-radius: 14px;
+    margin: 20px 0;
+    letter-spacing: 0.5px;
+  }
+  .formula-box .hl-orange { color: #ff9e40; font-weight: 700; }
+  .formula-box .hl-blue { color: #64b5f6; font-weight: 700; }
+  .formula-box .hl-green { color: #69f0ae; font-weight: 700; }
+  .formula-box .hl-red { color: #ff5252; }
+  .formula-box .hl-yellow { color: #ffd740; font-weight: 700; }
+
+  /* ── Handwritten notes ── */
+  .handnote {
+    font-family: 'Caveat', cursive;
+    font-size: 1.35rem;
+    color: var(--accent);
+    transform: rotate(-1deg);
+    display: inline-block;
+    margin: 8px 0;
+  }
+
+  /* ── Steps ── */
+  .step {
+    display: flex;
+    gap: 16px;
+    margin: 20px 0;
+    align-items: flex-start;
+  }
+  .step-num {
+    min-width: 44px; height: 44px;
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .step-content { flex: 1; }
+  .step-content p:last-child { margin-bottom: 0; }
+
+  /* ── Visual: Three cases ── */
+  .cases-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .case-card {
+    border-radius: 16px;
+    padding: 24px 20px;
+    text-align: center;
+    border: 2px solid;
+    transition: transform 0.2s;
+  }
+  .case-card:hover { transform: translateY(-4px); }
+  .case-card.pos {
+    background: var(--green-light);
+    border-color: var(--green);
+  }
+  .case-card.zero {
+    background: var(--yellow-light);
+    border-color: var(--yellow);
+  }
+  .case-card.neg {
+    background: var(--red-light);
+    border-color: var(--red);
+  }
+  .case-icon { font-size: 2.4rem; margin-bottom: 8px; }
+  .case-label {
+    font-weight: 900;
+    font-size: 1.1rem;
+    margin-bottom: 4px;
+  }
+  .case-formula {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.95rem;
+    margin: 8px 0;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(0,0,0,0.05);
+    display: inline-block;
+  }
+  .case-desc { font-size: 0.92rem; color: var(--ink-soft); }
+
+  /* ── Parabola SVGs ── */
+  .parabola-row {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+  }
+  .parabola-item { text-align: center; }
+  .parabola-item svg { filter: drop-shadow(0 2px 8px rgba(0,0,0,0.08)); }
+  .parabola-label {
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-top: 6px;
+  }
+
+  /* ── Example solver ── */
+  .example-block {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 28px;
+    margin: 20px 0;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .example-title {
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--purple);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .math-line {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--border);
+    margin: 4px 0;
+  }
+  .math-line:last-child { border-bottom: none; }
+  .result-tag {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin-top: 8px;
+  }
+  .result-tag.green { background: var(--green-light); color: #059669; }
+  .result-tag.yellow { background: var(--yellow-light); color: #b45309; }
+  .result-tag.red { background: var(--red-light); color: #dc2626; }
+
+  /* ── Interactive Practice ── */
+  .practice-area {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 32px;
+    margin: 24px 0;
+    box-shadow: var(--shadow-lg);
+    border: 2px solid var(--blue);
+  }
+  .input-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 16px 0;
+  }
+  .coeff-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .coeff-group label {
+    font-weight: 800;
+    font-size: 1.2rem;
+    min-width: 24px;
+  }
+  .coeff-group label.a-label { color: var(--accent); }
+  .coeff-group label.b-label { color: var(--blue); }
+  .coeff-group label.c-label { color: var(--green); }
+  .coeff-input {
+    width: 72px;
+    padding: 10px 12px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    text-align: center;
+    transition: border-color 0.2s;
+    background: var(--bg);
+  }
+  .coeff-input:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(58,134,255,0.15);
+  }
+  .btn-solve {
+    padding: 12px 28px;
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-solve:hover { background: #2563eb; transform: translateY(-2px); box-shadow: 0 4px 16px rgba(58,134,255,0.3); }
+  .btn-solve:active { transform: translateY(0); }
+
+  .solution-output {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: none;
+  }
+  .solution-output.show { display: block; animation: fadeIn 0.3s ease; }
+
+  /* ── Quiz ── */
+  .quiz-q {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 28px;
+    margin: 20px 0;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .quiz-q h4 {
+    font-weight: 800;
+    margin-bottom: 16px;
+    font-size: 1.05rem;
+  }
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .quiz-opt {
+    padding: 12px 18px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    background: white;
+  }
+  .quiz-opt:hover { border-color: var(--blue); background: var(--blue-light); }
+  .quiz-opt.correct { border-color: var(--green); background: var(--green-light); color: #059669; }
+  .quiz-opt.wrong { border-color: var(--red); background: var(--red-light); color: #dc2626; }
+  .quiz-opt.disabled { pointer-events: none; }
+  .quiz-feedback {
+    margin-top: 12px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; animation: fadeIn 0.3s; }
+
+  /* ── Score ── */
+  .score-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    background: var(--purple-light);
+    border-radius: 12px;
+    margin: 20px 0;
+    font-weight: 800;
+    color: var(--purple);
+  }
+  .score-bar .score-num { font-size: 1.5rem; }
+
+  /* ── Footer ── */
+  .footer-nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 24px 0 60px;
+    gap: 12px;
+  }
+  .footer-btn {
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    border: 2px solid var(--border);
+    background: white;
+    color: var(--ink);
+    transition: all 0.2s;
+  }
+  .footer-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .footer-btn.primary {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .footer-btn.primary:hover { background: #d14e00; }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .card, .example-block, .practice-area, .quiz-q { padding: 20px; }
+    .hero { padding: 40px 20px 60px; }
+    .formula-box { font-size: 1rem; padding: 14px; }
+  }
+
+  /* ── Cheatsheet table ── */
+  .cheat-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.95rem;
+  }
+  .cheat-table th, .cheat-table td {
+    padding: 12px 16px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .cheat-table th {
+    background: #1a1a2e;
+    color: white;
+    font-weight: 800;
+  }
+  .cheat-table tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HERO ═══════════ -->
+<div class="hero">
+  <h1>Квадратные уравнения и <span>Дискриминант</span></h1>
+  <p class="subtitle">Алгебра · 8 класс · Полный урок с практикой</p>
+  <div class="formula-big">
+    <span class="d">D</span> <span class="eq">=</span> b² − 4ac
+  </div>
+</div>
+
+<!-- ═══════════ NAV ═══════════ -->
+<div class="nav-bar" id="navBar">
+  <button class="nav-btn active" onclick="goTo(0)">① Зачем?</button>
+  <button class="nav-btn" onclick="goTo(1)">② Формула</button>
+  <button class="nav-btn" onclick="goTo(2)">③ Три случая</button>
+  <button class="nav-btn" onclick="goTo(3)">④ Примеры</button>
+  <button class="nav-btn" onclick="goTo(4)">⑤ Тренажёр</button>
+  <button class="nav-btn" onclick="goTo(5)">⑥ Тест</button>
+  <button class="nav-btn" onclick="goTo(6)">⑦ Шпаргалка</button>
+</div>
+
+<div class="container">
+
+<!-- ═══════════ SECTION 0: Зачем ═══════════ -->
+<div class="section active" id="sec0">
+  <h2><span class="emoji">🎯</span> Зачем нам дискриминант?</h2>
+
+  <div class="card">
+    <p>Представь: тебе дали уравнение <strong>x² − 5x + 6 = 0</strong> и просят найти x. Как быть?</p>
+    <p>Можно подбирать числа наугад… Но это <strong>долго и ненадёжно</strong>. А что если коэффициенты дробные или ответ — иррациональное число?</p>
+    <p>Именно для этого и придумали <strong>формулу дискриминанта</strong> — она работает <em>всегда</em>, для <em>любого</em> квадратного уравнения. Это как универсальный ключ 🔑</p>
+  </div>
+
+  <div class="card card-accent">
+    <h3>Что такое квадратное уравнение?</h3>
+    <p>Это уравнение вида:</p>
+    <div class="formula-box">
+      <span class="hl-orange">a</span>x² + <span class="hl-blue">b</span>x + <span class="hl-green">c</span> = 0
+    </div>
+    <p>где <strong style="color:var(--accent)">a</strong>, <strong style="color:var(--blue)">b</strong>, <strong style="color:var(--green)">c</strong> — числа (коэффициенты), а <strong>x</strong> — неизвестное, которое мы ищем.</p>
+    <p><strong>Важно:</strong> коэффициент <strong style="color:var(--accent)">a ≠ 0</strong> (иначе x² исчезнет и уравнение перестанет быть квадратным).</p>
+    <p class="handnote">☝ a стоит перед x², b стоит перед x, c — свободный член (без x)</p>
+  </div>
+
+  <div class="card card-blue">
+    <h3>Потренируемся определять коэффициенты:</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <p><strong>3x² + 7x − 2 = 0</strong></p>
+        <p>a = 3, b = 7, c = −2</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <p><strong>x² − 4x + 4 = 0</strong></p>
+        <p>a = 1 (единицу не пишем), b = −4, c = 4</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <p><strong>−2x² + 5x = 0</strong></p>
+        <p>a = −2, b = 5, c = 0 (свободного члена нет — значит c = 0)</p>
+      </div>
+    </div>
+    <p class="handnote">⚠ Не забывай знаки «минус» — они часть коэффициента!</p>
+  </div>
+
+  <div class="footer-nav">
+    <div></div>
+    <button class="footer-btn primary" onclick="goTo(1)">Дальше: Формула →</button>
+  </div>
+</div>
+
+<!-- ═══════════ SECTION 1: Формула ═══════════ -->
+<div class="section" id="sec1">
+  <h2><span class="emoji">📐</span> Формула дискриминанта</h2>
+
+  <div class="card">
+    <p>Дискриминант — это <strong>число</strong>, которое мы вычисляем из коэффициентов a, b и c. Оно подсказывает нам, <strong>сколько корней</strong> (решений) у уравнения и <strong>какие они</strong>.</p>
+  </div>
+
+  <div class="formula-box" style="font-size:1.6rem; padding:28px;">
+    <span class="hl-yellow">D</span> = <span class="hl-blue">b</span>² − 4 · <span class="hl-orange">a</span> · <span class="hl-green">c</span>
+  </div>
+
+  <div class="card card-purple">
+    <h3>Алгоритм решения — 3 шага:</h3>
+    <div class="step">
+      <div class="step-num" style="background:var(--purple)">1</div>
+      <div class="step-content">
+        <p><strong>Определяем a, b, c</strong> — выписываем коэффициенты из уравнения</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--purple)">2</div>
+      <div class="step-content">
+        <p><strong>Считаем D = b² − 4ac</strong> — подставляем числа в формулу</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--purple)">3</div>
+      <div class="step-content">
+        <p><strong>Находим корни по формуле:</strong></p>
+        <div class="formula-box" style="font-size:1.2rem; margin-top:8px;">
+          x = ( −<span class="hl-blue">b</span> ± √<span class="hl-yellow">D</span> ) / ( 2·<span class="hl-orange">a</span> )
+        </div>
+        <p>Знак <strong>±</strong> означает, что мы считаем <strong>дважды</strong>: один раз с «+», другой раз с «−». Так получаются два корня: x₁ и x₂.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-yellow">
+    <h3>💡 Лайфхак: Порядок вычислений</h3>
+    <p>Сначала возведи b в квадрат. Потом умножь 4·a·c. Вычти второе из первого. Не торопись — большинство ошибок именно в знаках!</p>
+    <p class="handnote">Минус в квадрате даёт плюс: (−4)² = 16, а не −16!</p>
+  </div>
+
+  <div class="footer-nav">
+    <button class="footer-btn" onclick="goTo(0)">← Назад</button>
+    <button class="footer-btn primary" onclick="goTo(2)">Дальше: Три случая →</button>
+  </div>
+</div>
+
+<!-- ═══════════ SECTION 2: Три случая ═══════════ -->
+<div class="section" id="sec2">
+  <h2><span class="emoji">🔍</span> Три случая дискриминанта</h2>
+
+  <div class="card">
+    <p>Значение D определяет, <strong>как парабола пересекает ось X</strong> — а значит, сколько решений у уравнения:</p>
+  </div>
+
+  <div class="cases-grid">
+    <div class="case-card pos">
+      <div class="case-icon">✅</div>
+      <div class="case-label">D &gt; 0</div>
+      <div class="case-formula">Два корня</div>
+      <div class="case-desc">Парабола пересекает ось X в двух точках</div>
+    </div>
+    <div class="case-card zero">
+      <div class="case-icon">1️⃣</div>
+      <div class="case-label">D = 0</div>
+      <div class="case-formula">Один корень</div>
+      <div class="case-desc">Парабола касается оси X в одной точке</div>
+    </div>
+    <div class="case-card neg">
+      <div class="case-icon">🚫</div>
+      <div class="case-label">D &lt; 0</div>
+      <div class="case-formula">Нет корней</div>
+      <div class="case-desc">Парабола не пересекает ось X совсем</div>
+    </div>
+  </div>
+
+  <!-- SVG parabolas -->
+  <div class="parabola-row">
+    <div class="parabola-item">
+      <svg width="180" height="140" viewBox="0 0 180 140">
+        <rect width="180" height="140" rx="12" fill="#e8faf4"/>
+        <line x1="10" y1="100" x2="170" y2="100" stroke="#999" stroke-width="1.5" stroke-dasharray="4"/>
+        <path d="M 30 20 Q 90 160 150 20" fill="none" stroke="#06d6a0" stroke-width="3"/>
+        <circle cx="52" cy="100" r="5" fill="#059669"/>
+        <circle cx="128" cy="100" r="5" fill="#059669"/>
+        <text x="90" y="132" text-anchor="middle" font-size="13" font-weight="700" fill="#059669" font-family="Nunito">D &gt; 0</text>
+      </svg>
+      <div class="parabola-label" style="color:#059669">Два пересечения</div>
+    </div>
+    <div class="parabola-item">
+      <svg width="180" height="140" viewBox="0 0 180 140">
+        <rect width="180" height="140" rx="12" fill="#fff8e7"/>
+        <line x1="10" y1="100" x2="170" y2="100" stroke="#999" stroke-width="1.5" stroke-dasharray="4"/>
+        <path d="M 30 10 Q 90 120 150 10" fill="none" stroke="#f59e0b" stroke-width="3"/>
+        <circle cx="90" cy="100" r="5" fill="#b45309"/>
+        <text x="90" y="132" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309" font-family="Nunito">D = 0</text>
+      </svg>
+      <div class="parabola-label" style="color:#b45309">Одно касание</div>
+    </div>
+    <div class="parabola-item">
+      <svg width="180" height="140" viewBox="0 0 180 140">
+        <rect width="180" height="140" rx="12" fill="#fdedf1"/>
+        <line x1="10" y1="100" x2="170" y2="100" stroke="#999" stroke-width="1.5" stroke-dasharray="4"/>
+        <path d="M 30 10 Q 90 90 150 10" fill="none" stroke="#ef476f" stroke-width="3"/>
+        <text x="90" y="132" text-anchor="middle" font-size="13" font-weight="700" fill="#dc2626" font-family="Nunito">D &lt; 0</text>
+      </svg>
+      <div class="parabola-label" style="color:#dc2626">Нет пересечений</div>
+    </div>
+  </div>
+
+  <div class="card card-green">
+    <h3>Почему это работает?</h3>
+    <p>Формула корней содержит <strong>√D</strong> (квадратный корень из D). Если D отрицательный, то квадратный корень из отрицательного числа <strong>не существует</strong> среди обычных (вещественных) чисел — поэтому и корней нет.</p>
+    <p>Если D = 0, то √0 = 0, и оба «корня» совпадают: x₁ = x₂ = −b/(2a).</p>
+    <p class="handnote">Это красиво: одно число D рассказывает всю историю уравнения! 🎯</p>
+  </div>
+
+  <div class="footer-nav">
+    <button class="footer-btn" onclick="goTo(1)">← Назад</button>
+    <button class="footer-btn primary" onclick="goTo(3)">Дальше: Примеры →</button>
+  </div>
+</div>
+
+<!-- ═══════════ SECTION 3: Примеры ═══════════ -->
+<div class="section" id="sec3">
+  <h2><span class="emoji">✏️</span> Разбираем примеры пошагово</h2>
+
+  <!-- Пример 1 -->
+  <div class="example-block">
+    <div class="example-title">📗 Пример 1: x² − 5x + 6 = 0</div>
+    <div class="math-line">Определяем: a = 1, b = −5, c = 6</div>
+    <div class="math-line">D = (−5)² − 4·1·6 = 25 − 24 = <strong>1</strong></div>
+    <div class="math-line">D = 1 &gt; 0 → два корня</div>
+    <div class="math-line">x₁ = (5 + √1) / 2 = (5 + 1) / 2 = <strong>3</strong></div>
+    <div class="math-line">x₂ = (5 − √1) / 2 = (5 − 1) / 2 = <strong>2</strong></div>
+    <span class="result-tag green">✅ Ответ: x = 2 и x = 3</span>
+  </div>
+
+  <!-- Пример 2 -->
+  <div class="example-block">
+    <div class="example-title">📘 Пример 2: x² − 6x + 9 = 0</div>
+    <div class="math-line">Определяем: a = 1, b = −6, c = 9</div>
+    <div class="math-line">D = (−6)² − 4·1·9 = 36 − 36 = <strong>0</strong></div>
+    <div class="math-line">D = 0 → один корень</div>
+    <div class="math-line">x = −(−6) / (2·1) = 6 / 2 = <strong>3</strong></div>
+    <span class="result-tag yellow">1️⃣ Ответ: x = 3</span>
+  </div>
+
+  <!-- Пример 3 -->
+  <div class="example-block">
+    <div class="example-title">📕 Пример 3: 2x² + x + 3 = 0</div>
+    <div class="math-line">Определяем: a = 2, b = 1, c = 3</div>
+    <div class="math-line">D = 1² − 4·2·3 = 1 − 24 = <strong>−23</strong></div>
+    <div class="math-line">D = −23 &lt; 0 → корней нет</div>
+    <span class="result-tag red">🚫 Ответ: корней нет</span>
+  </div>
+
+  <!-- Пример 4 (посложнее) -->
+  <div class="example-block">
+    <div class="example-title">📙 Пример 4 (посложнее): 3x² − 2x − 5 = 0</div>
+    <div class="math-line">Определяем: a = 3, b = −2, c = −5</div>
+    <div class="math-line">D = (−2)² − 4·3·(−5) = 4 − (−60) = 4 + 60 = <strong>64</strong></div>
+    <div class="math-line">√64 = 8</div>
+    <div class="math-line">x₁ = (2 + 8) / 6 = 10/6 = <strong>5/3</strong></div>
+    <div class="math-line">x₂ = (2 − 8) / 6 = −6/6 = <strong>−1</strong></div>
+    <span class="result-tag green">✅ Ответ: x = 5/3 и x = −1</span>
+    <p style="margin-top:12px; font-size:0.9rem; color: var(--ink-soft);">💡 Обрати внимание: c = −5 (минус!), поэтому 4·3·(−5) = −60, а минус на минус даёт плюс.</p>
+  </div>
+
+  <div class="footer-nav">
+    <button class="footer-btn" onclick="goTo(2)">← Назад</button>
+    <button class="footer-btn primary" onclick="goTo(4)">Дальше: Тренажёр →</button>
+  </div>
+</div>
+
+<!-- ═══════════ SECTION 4: Тренажёр ═══════════ -->
+<div class="section" id="sec4">
+  <h2><span class="emoji">🧮</span> Интерактивный тренажёр</h2>
+
+  <div class="card">
+    <p>Введи свои коэффициенты — и увидишь <strong>пошаговое решение</strong> прямо на экране. Отличный способ себя проверить!</p>
+  </div>
+
+  <div class="practice-area">
+    <h3 style="margin-bottom:4px;">Введи коэффициенты:</h3>
+    <p style="font-size:0.9rem;">ax² + bx + c = 0</p>
+    <div class="input-row">
+      <div class="coeff-group">
+        <label class="a-label">a =</label>
+        <input type="number" class="coeff-input" id="inpA" value="1">
+      </div>
+      <div class="coeff-group">
+        <label class="b-label">b =</label>
+        <input type="number" class="coeff-input" id="inpB" value="-5">
+      </div>
+      <div class="coeff-group">
+        <label class="c-label">c =</label>
+        <input type="number" class="coeff-input" id="inpC" value="6">
+      </div>
+      <button class="btn-solve" onclick="solve()">Решить ✨</button>
+    </div>
+
+    <div class="solution-output" id="solutionOutput"></div>
+  </div>
+
+  <div class="card card-yellow">
+    <h3>💡 Попробуй подставить:</h3>
+    <p><strong>a=1, b=−5, c=6</strong> — классический пример с двумя корнями</p>
+    <p><strong>a=1, b=−6, c=9</strong> — случай с одним корнем</p>
+    <p><strong>a=2, b=1, c=3</strong> — случай без корней</p>
+    <p><strong>a=1, b=0, c=−9</strong> — неполное квадратное уравнение</p>
+  </div>
+
+  <div class="footer-nav">
+    <button class="footer-btn" onclick="goTo(3)">← Назад</button>
+    <button class="footer-btn primary" onclick="goTo(5)">Дальше: Тест →</button>
+  </div>
+</div>
+
+<!-- ═══════════ SECTION 5: Тест ═══════════ -->
+<div class="section" id="sec5">
+  <h2><span class="emoji">🏆</span> Проверь себя — мини-тест</h2>
+
+  <div class="score-bar">
+    <span>Счёт:</span>
+    <span class="score-num" id="scoreDisplay">0 / 5</span>
+  </div>
+
+  <!-- Q1 -->
+  <div class="quiz-q" id="q1">
+    <h4>1. Чему равен дискриминант уравнения x² + 4x + 4 = 0?</h4>
+    <div class="quiz-options">
+      <div class="quiz-opt" onclick="checkQuiz(1, this, false)">D = 12</div>
+      <div class="quiz-opt" onclick="checkQuiz(1, this, true)">D = 0</div>
+      <div class="quiz-opt" onclick="checkQuiz(1, this, false)">D = 8</div>
+      <div class="quiz-opt" onclick="checkQuiz(1, this, false)">D = −12</div>
+    </div>
+    <div class="quiz-feedback" id="fb1"></div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="quiz-q" id="q2">
+    <h4>2. Если D &lt; 0, то уравнение имеет:</h4>
+    <div class="quiz-options">
+      <div class="quiz-opt" onclick="checkQuiz(2, this, false)">Два корня</div>
+      <div class="quiz-opt" onclick="checkQuiz(2, this, false)">Один корень</div>
+      <div class="quiz-opt" onclick="checkQuiz(2, this, true)">Нет действительных корней</div>
+      <div class="quiz-opt" onclick="checkQuiz(2, this, false)">Бесконечно много корней</div>
+    </div>
+    <div class="quiz-feedback" id="fb2"></div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="quiz-q" id="q3">
+    <h4>3. Найди коэффициенты: −3x² + 7x − 1 = 0</h4>
+    <div class="quiz-options">
+      <div class="quiz-opt" onclick="checkQuiz(3, this, false)">a = 3, b = 7, c = 1</div>
+      <div class="quiz-opt" onclick="checkQuiz(3, this, true)">a = −3, b = 7, c = −1</div>
+      <div class="quiz-opt" onclick="checkQuiz(3, this, false)">a = −3, b = −7, c = −1</div>
+      <div class="quiz-opt" onclick="checkQuiz(3, this, false)">a = 3, b = −7, c = 1</div>
+    </div>
+    <div class="quiz-feedback" id="fb3"></div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="quiz-q" id="q4">
+    <h4>4. Чему равен D для уравнения 2x² − 3x − 5 = 0?</h4>
+    <div class="quiz-options">
+      <div class="quiz-opt" onclick="checkQuiz(4, this, false)">D = −31</div>
+      <div class="quiz-opt" onclick="checkQuiz(4, this, false)">D = 31</div>
+      <div class="quiz-opt" onclick="checkQuiz(4, this, true)">D = 49</div>
+      <div class="quiz-opt" onclick="checkQuiz(4, this, false)">D = −49</div>
+    </div>
+    <div class="quiz-feedback" id="fb4"></div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="quiz-q" id="q5">
+    <h4>5. Уравнение x² − 10x + 25 = 0 имеет:</h4>
+    <div class="quiz-options">
+      <div class="quiz-opt" onclick="checkQuiz(5, this, false)">Два корня: x = 5 и x = −5</div>
+      <div class="quiz-opt" onclick="checkQuiz(5, this, true)">Один корень: x = 5</div>
+      <div class="quiz-opt" onclick="checkQuiz(5, this, false)">Нет корней</div>
+      <div class="quiz-opt" onclick="checkQuiz(5, this, false)">Два корня: x = 10 и x = 25</div>
+    </div>
+    <div class="quiz-feedback" id="fb5"></div>
+  </div>
+
+  <div class="footer-nav">
+    <button class="footer-btn" onclick="goTo(4)">← Назад</button>
+    <button class="footer-btn primary" onclick="goTo(6)">Дальше: Шпаргалка →</button>
+  </div>
+</div>
+
+<!-- ═══════════ SECTION 6: Шпаргалка ═══════════ -->
+<div class="section" id="sec6">
+  <h2><span class="emoji">📋</span> Шпаргалка — всё на одном экране</h2>
+
+  <div class="card">
+    <h3>Формулы</h3>
+    <div class="formula-box">
+      <span class="hl-yellow">D</span> = <span class="hl-blue">b</span>² − 4·<span class="hl-orange">a</span>·<span class="hl-green">c</span>
+    </div>
+    <div class="formula-box" style="margin-top:8px;">
+      x₁,₂ = ( −<span class="hl-blue">b</span> ± √<span class="hl-yellow">D</span> ) / ( 2·<span class="hl-orange">a</span> )
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Таблица случаев</h3>
+    <table class="cheat-table">
+      <tr><th>Дискриминант</th><th>Корни</th><th>Парабола и ось X</th></tr>
+      <tr><td><strong style="color:#059669">D &gt; 0</strong></td><td>Два различных корня</td><td>Пересекает в 2 точках</td></tr>
+      <tr><td><strong style="color:#b45309">D = 0</strong></td><td>Один корень (двукратный)</td><td>Касается в 1 точке</td></tr>
+      <tr><td><strong style="color:#dc2626">D &lt; 0</strong></td><td>Нет действительных корней</td><td>Не пересекает</td></tr>
+    </table>
+  </div>
+
+  <div class="card card-red">
+    <h3>⚠ Частые ошибки</h3>
+    <div class="step">
+      <div class="step-num" style="background:var(--red)">!</div>
+      <div class="step-content"><p><strong>Забыть знак минус</strong> у коэффициента. В уравнении x² − 3x + 2 = 0 коэффициент b = <strong>−3</strong>, а не 3!</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--red)">!</div>
+      <div class="step-content"><p><strong>Неправильно возвести в квадрат.</strong> (−3)² = 9, а не −9. Минус в квадрате всегда даёт плюс.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--red)">!</div>
+      <div class="step-content"><p><strong>Путать формулу корней.</strong> В числителе стоит −b (с минусом!), не просто b.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--red)">!</div>
+      <div class="step-content"><p><strong>Забыть «минус на минус — плюс»</strong> при вычислении 4ac, когда c отрицательное.</p></div>
+    </div>
+  </div>
+
+  <div class="card card-green">
+    <h3>✅ Алгоритм (повтори перед контрольной)</h3>
+    <div class="step"><div class="step-num" style="background:var(--green)">1</div><div class="step-content"><p>Приведи уравнение к виду ax² + bx + c = 0</p></div></div>
+    <div class="step"><div class="step-num" style="background:var(--green)">2</div><div class="step-content"><p>Выпиши a, b, c <strong>со знаками</strong></p></div></div>
+    <div class="step"><div class="step-num" style="background:var(--green)">3</div><div class="step-content"><p>Подставь в D = b² − 4ac и вычисли</p></div></div>
+    <div class="step"><div class="step-num" style="background:var(--green)">4</div><div class="step-content"><p>Определи случай: D&gt;0 / D=0 / D&lt;0</p></div></div>
+    <div class="step"><div class="step-num" style="background:var(--green)">5</div><div class="step-content"><p>Если D ≥ 0 — найди корни по формуле</p></div></div>
+    <div class="step"><div class="step-num" style="background:var(--green)">6</div><div class="step-content"><p>Запиши ответ</p></div></div>
+  </div>
+
+  <div class="footer-nav">
+    <button class="footer-btn" onclick="goTo(5)">← Назад</button>
+    <button class="footer-btn primary" onclick="goTo(0)">В начало ↩</button>
+  </div>
+</div>
+
+</div><!-- container -->
+
+<script>
+// ── Navigation ──
+let currentSection = 0;
+const totalSections = 7;
+
+function goTo(idx) {
+  document.querySelectorAll('.section').forEach((s, i) => {
+    s.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.nav-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+  });
+  currentSection = idx;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // scroll nav into view
+  document.querySelectorAll('.nav-btn')[idx].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+}
+
+// ── Solver ──
+function solve() {
+  const a = parseFloat(document.getElementById('inpA').value);
+  const b = parseFloat(document.getElementById('inpB').value);
+  const c = parseFloat(document.getElementById('inpC').value);
+  const out = document.getElementById('solutionOutput');
+
+  if (isNaN(a) || isNaN(b) || isNaN(c)) {
+    out.innerHTML = '<p style="color:var(--red); font-weight:700;">Введи все три числа!</p>';
+    out.classList.add('show');
+    return;
+  }
+  if (a === 0) {
+    out.innerHTML = '<p style="color:var(--red); font-weight:700;">a не может быть равен 0 — иначе это не квадратное уравнение!</p>';
+    out.classList.add('show');
+    return;
+  }
+
+  const D = b * b - 4 * a * c;
+  const bSign = b >= 0 ? '' : '−';
+  const bAbs = Math.abs(b);
+
+  let html = '';
+  html += `<div class="math-line"><strong>Уравнение:</strong> ${a}x² ${b >= 0 ? '+' : '−'} ${bAbs}x ${c >= 0 ? '+' : '−'} ${Math.abs(c)} = 0</div>`;
+  html += `<div class="math-line"><strong>Коэффициенты:</strong> a = ${a}, b = ${b}, c = ${c}</div>`;
+  html += `<div class="math-line"><strong>D = b² − 4ac</strong> = (${b})² − 4·(${a})·(${c})</div>`;
+  html += `<div class="math-line">D = ${b*b} − (${4*a*c}) = <strong>${D}</strong></div>`;
+
+  if (D > 0) {
+    const sqrtD = Math.sqrt(D);
+    const x1 = (-b + sqrtD) / (2 * a);
+    const x2 = (-b - sqrtD) / (2 * a);
+    const sqrtDStr = Number.isInteger(sqrtD) ? sqrtD : `√${D} ≈ ${sqrtD.toFixed(4)}`;
+
+    html += `<div class="math-line" style="color:#059669;font-weight:700;">D = ${D} &gt; 0 → Два корня</div>`;
+    html += `<div class="math-line">√D = ${sqrtDStr}</div>`;
+    html += `<div class="math-line">x₁ = (${-b} + ${Number.isInteger(sqrtD) ? sqrtD : '√'+D}) / ${2*a} = <strong>${fmtNum(x1)}</strong></div>`;
+    html += `<div class="math-line">x₂ = (${-b} − ${Number.isInteger(sqrtD) ? sqrtD : '√'+D}) / ${2*a} = <strong>${fmtNum(x2)}</strong></div>`;
+    html += `<span class="result-tag green">✅ Ответ: x₁ = ${fmtNum(x1)}, x₂ = ${fmtNum(x2)}</span>`;
+  } else if (D === 0) {
+    const x = -b / (2 * a);
+    html += `<div class="math-line" style="color:#b45309;font-weight:700;">D = 0 → Один корень</div>`;
+    html += `<div class="math-line">x = −b / (2a) = ${-b} / ${2*a} = <strong>${fmtNum(x)}</strong></div>`;
+    html += `<span class="result-tag yellow">1️⃣ Ответ: x = ${fmtNum(x)}</span>`;
+  } else {
+    html += `<div class="math-line" style="color:#dc2626;font-weight:700;">D = ${D} &lt; 0 → Корней нет</div>`;
+    html += `<span class="result-tag red">🚫 Уравнение не имеет действительных корней</span>`;
+  }
+
+  out.innerHTML = html;
+  out.classList.add('show');
+}
+
+function fmtNum(n) {
+  if (Number.isInteger(n)) return n;
+  // try to express as fraction
+  const rounded = Math.round(n * 10000) / 10000;
+  // check simple fractions
+  for (let den = 2; den <= 12; den++) {
+    const num = Math.round(n * den);
+    if (Math.abs(num / den - n) < 0.0001) {
+      return `${num}/${den}`;
+    }
+  }
+  return rounded.toFixed(2);
+}
+
+// ── Quiz ──
+let score = 0;
+let answered = {};
+const explanations = {
+  1: 'D = 4² − 4·1·4 = 16 − 16 = 0',
+  2: 'Из отрицательного числа нельзя извлечь квадратный корень (в множестве вещественных чисел).',
+  3: 'Коэффициенты берутся со знаками: a = −3, b = +7, c = −1.',
+  4: 'D = (−3)² − 4·2·(−5) = 9 + 40 = 49.',
+  5: 'D = (−10)² − 4·1·25 = 100 − 100 = 0, значит один корень: x = 10/2 = 5.'
+};
+
+function checkQuiz(qNum, el, correct) {
+  if (answered[qNum]) return;
+  answered[qNum] = true;
+
+  const opts = el.parentNode.querySelectorAll('.quiz-opt');
+  opts.forEach(o => {
+    o.classList.add('disabled');
+    if (o === el) {
+      o.classList.add(correct ? 'correct' : 'wrong');
+    }
+    // highlight correct one
+    if (correct === false) {
+      // find the correct one by checking onclick
+    }
+  });
+
+  if (correct) {
+    score++;
+    document.getElementById('scoreDisplay').textContent = `${score} / 5`;
+  }
+
+  // also mark the correct answer green
+  if (!correct) {
+    opts.forEach(o => {
+      const fn = o.getAttribute('onclick');
+      if (fn && fn.includes('true')) o.classList.add('correct');
+    });
+  }
+
+  const fb = document.getElementById('fb' + qNum);
+  fb.style.background = correct ? 'var(--green-light)' : 'var(--red-light)';
+  fb.style.color = correct ? '#059669' : '#dc2626';
+  fb.innerHTML = (correct ? '✅ Верно! ' : '❌ Неверно. ') + explanations[qNum];
+  fb.classList.add('show');
+}
+</script>
+</body>
+</html>
